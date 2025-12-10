@@ -1,0 +1,86 @@
+﻿@page
+@model проект.Pages.IndexModel
+@{
+    ViewData["Title"] = "Главная страница";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Добро пожаловать, @Model.UserRole!</h1>
+    <p>Вы вошли в систему как **@Model.UserRole** (@User.Identity.Name).</p>
+</div>
+
+<hr />
+dotnet ef migrations add InitialSetup --project проект
+dotnet ef database update --project проект
+<div class="row">
+    @if (User.IsInRole("Главный менеджер зала"))
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Управление Администрацией</h5>
+                    <p class="card-text">Полный доступ к управлению пользователями, залами и расписанием.</p>
+                    <a href="/Admin/Users" class="btn btn-light">Управление</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("Главный менеджер зала") || User.IsInRole("Менеджер"))
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Управление Тренерами и Залами</h5>
+                    <p class="card-text">Добавление, изменение и удаление данных о тренерах и залах.</p>
+                    <a href="/Trainers" class="btn btn-light">Тренеры</a>
+                    <a href="/GymRooms" class="btn btn-light">Залы</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Назначение расписания</h5>
+                    <p class="card-text">Создание и изменение расписания групповых и индивидуальных тренировок.</p>
+                    <a href="/TrainingSessions/Create" class="btn btn-dark">Создать тренировку</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("Клиент"))
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Запись на тренировку</h5>
+                    <p class="card-text">Просмотр расписания и запись на свободные места.</p>
+                    <a href="/Schedule" class="btn btn-light">Расписание</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Мои записи</h5>
+                    <p class="card-text">Просмотр своих текущих и прошлых тренировок.</p>
+                    <a href="/MyRegistrations" class="btn btn-light">Мои записи</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("Тренер"))
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Мое расписание</h5>
+                    <p class="card-text">Просмотр списка клиентов и предстоящих занятий.</p>
+                    <a href="/MySchedule" class="btn btn-light">Мое расписание</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

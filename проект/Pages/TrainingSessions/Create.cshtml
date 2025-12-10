@@ -1,0 +1,78 @@
+﻿@page
+@model CreateTrainingSessionModel
+
+@{
+    ViewData["Title"] = "Создать тренировку";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="TrainingSession.Name" class="form-label"></label>
+                <input asp-for="TrainingSession.Name" class="form-control" />
+                <span asp-validation-for="TrainingSession.Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TrainingSession.Type" class="form-label"></label>
+                <select asp-for="TrainingSession.Type" class="form-control">
+                    <option value="Групповая">Групповая</option>
+                    <option value="Индивидуальная">Индивидуальная</option>
+                </select>
+                <span asp-validation-for="TrainingSession.Type" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TrainingSession.StartTime" class="form-label"></label>
+                <input asp-for="TrainingSession.StartTime" type="datetime-local" class="form-control" />
+                <span asp-validation-for="TrainingSession.StartTime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TrainingSession.DurationMinutes" class="form-label"></label>
+                <input asp-for="TrainingSession.DurationMinutes" class="form-control" />
+                <span asp-validation-for="TrainingSession.DurationMinutes" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TrainingSession.TrainerId" class="form-label">Тренер</label>
+                <select asp-for="TrainingSession.TrainerId" class="form-control" asp-items="Model.TrainerOptions"></select>
+                <span asp-validation-for="TrainingSession.TrainerId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TrainingSession.RoomId" class="form-label">Зал (для групповых)</label>
+                <select asp-for="TrainingSession.RoomId" class="form-control" asp-items="Model.RoomOptions">
+                    <option value="">-- Выберите зал --</option>
+                </select>
+                <span asp-validation-for="TrainingSession.RoomId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TrainingSession.MaxParticipants" class="form-label">Макс. участников (для групповых)</label>
+                <input asp-for="TrainingSession.MaxParticipants" class="form-control" />
+                <span asp-validation-for="TrainingSession.MaxParticipants" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Создать" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="/Index">На главную</a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

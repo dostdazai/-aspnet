@@ -1,0 +1,79 @@
+﻿@page
+@model ScheduleModel
+
+@{
+    ViewData["Title"] = "Расписание групповых тренировок";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!string.IsNullOrEmpty(TempData["StatusMessage"] as string))
+{
+    <div class="alert alert-info">@TempData["StatusMessage"]</div>
+}
+
+@if (!Model.GroupSessions.Any())
+{
+    <p>На ближайшее время групповых тренировок нет.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var session in Model.GroupSessions)
+        {
+            var isRegistered = session.Registrations.Any(r => r.ClientId == Model.CurrentUserId);
+            var remainingPlaces = session.MaxParticipants - session.Registrations.Count;
+            var isFull = remainingPlaces <= 0;
+
+            <div class="col-md-4 mb-4">
+                <div class="card @(isRegistered ? "border-success" : "")">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">@session.Name</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>@session.StartTime.ToString("dd.MM HH:mm")</strong> (@session.DurationMinutes мин)</p>
+                        <p>Тренер: **@session.Trainer.FullName**</p>
+                        <p>Зал: **@session.Room.Name**</p>
+                        <p>
+                            Места:
+                            @if (isFull)
+                            {
+                                <span class="text-danger">Занято</span>
+                            }
+                            else
+                            {
+                                <span class="text-success">@remainingPlaces из @session.MaxParticipants свободно</span>
+                            }
+                        </p>
+                    </div>
+                    @if (User.IsInRole("Клиент"))
+                    {
+                        <div class="card-footer">
+                            <form method="post" asp-page-handler="Register">
+                                <input type="hidden" name="sessionId" value="@session.Id" />
+                                @if (isRegistered)
+                                {
+                                    <button type="button" class="btn btn-success" disabled>Вы записаны</button>
+                                }
+                                else if (isFull)
+                                {
+                                    <button type="button" class="btn btn-danger" disabled>Нет мест</button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-primary">Записаться</button>
+                                }
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
